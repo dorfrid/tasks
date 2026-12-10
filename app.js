@@ -272,8 +272,11 @@
     inp.addEventListener('input', upd);
     $('#aImp').onclick = () => { important = !important; $('#aImp').classList.toggle('on', important); };
     $('#aRule').onchange = e => { ruleCode = e.target.value; upd(); };
+    let saved = false; // a double tap (or Enter + tap) must not create the task twice
     const doSave = () => {
+      if (saved) return;
       const r = upd(); if (!r.title) return;
+      saved = true;
       createTask({ title: r.title, mustBy: r.mustBy, planned: r.planned, important, rule: ruleCode ? L.decodeRule(ruleCode) : null });
       closeSheet(); render();
     };
@@ -426,7 +429,12 @@
     syncing = true;
     const sent = db.queue.slice();
     try {
-      const res = await fetch(s.url, { method: 'POST', body: JSON.stringify({ token: s.token, since: db.since, changes: sent }) });
+      // A hung request would block every later sync, so give up after 30s; the queue is kept and retried.
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 30000);
+      let res;
+      try { res = await fetch(s.url, { method: 'POST', body: JSON.stringify({ token: s.token, since: db.since, changes: sent }), signal: ctl.signal }); }
+      catch (e) { throw new Error(e.name === 'AbortError' ? 'השרת לא ענה בזמן' : 'אין חיבור לשרת'); }
+      finally { clearTimeout(timer); }
       const data = await res.json();
       if (!data.ok) throw new Error(data.error === 'unauthorized' ? 'מפתח גישה שגוי' : (data.error || 'שגיאת שרת'));
       // remove what was sent; keep anything added while the request was in flight
