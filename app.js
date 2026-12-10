@@ -444,8 +444,14 @@
   function cancelTask(id, msg) {
     const t = db.tasks[id]; if (!t) return;
     const prev = t.status;
+    // a task that never reached the server is dropped on cancel (net-out), so keep a full copy for undo
+    const snap = JSON.parse(JSON.stringify(t)), qs = db.queue.find(c => c.id === id), qsnap = qs && JSON.parse(JSON.stringify(qs));
     change(id, { status: ST.CANCEL }); render();
-    toast(msg, { label: 'שחזור', fn: () => { change(id, { status: prev }); render(); } });
+    toast(msg, { label: 'שחזור', fn: () => {
+      if (db.tasks[id]) change(id, { status: prev });
+      else { db.tasks[id] = snap; if (qsnap) db.queue.push(qsnap); save(); scheduleSync(); }
+      render();
+    } });
   }
 
   // ---------------- sync ----------------
