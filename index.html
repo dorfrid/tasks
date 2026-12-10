@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -25,6 +25,9 @@ html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-sys
 body{padding-top:var(--safe-t);padding-bottom:calc(76px + var(--safe-b));min-height:100vh}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,select{font:inherit;color:var(--text)}
+html,body,button,input,select,a,label{touch-action:manipulation}
+.qd{display:flex;gap:8px;margin:0 0 14px}.qd .qn{display:block}.qd .qv{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}.qd button{flex:1 1 30%;padding:12px 6px;border-radius:12px;background:var(--chip);font-size:15px;font-weight:600}
+
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 18px 8px}
 .h-row{display:flex;align-items:center;justify-content:space-between}
 h1{font-size:28px;margin:0;font-weight:700;letter-spacing:-.3px}

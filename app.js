@@ -337,12 +337,20 @@
   }
 
   // ---------------- date picker helper ----------------
-  function pickDate(cb, initial) {
-    const dp = $('#datePicker');
-    dp.value = initial || today();
-    dp.onchange = () => { if (dp.value) cb(dp.value); };
-    if (dp.showPicker) { try { dp.showPicker(); return; } catch (e) { /* fall through */ } }
-    dp.focus(); dp.click();
+  // iOS Safari will not open a hidden date input from script (showPicker is a silent no-op there),
+  // so the date is chosen in a small sheet: quick picks, or a visible date field the user taps.
+  function pickDate(cb, initial, title) {
+    const td = today();
+    const quick = [['מחר', Logic.addDays(td, 1)], ['יום ראשון', Logic.nextWeekday(td, 0)], ['עוד שבוע', Logic.addDays(td, 7)]];
+    openSheet(`<h2>${esc(title || 'בחירת תאריך')}</h2>
+      <div class="qd">${quick.map(q => `<button data-d="${q[1]}"><span class="qn">${q[0]}</span><span class="qv">${dm(q[1])}</span></button>`).join('')}</div>
+      <label class="l" for="pdIn">או תאריך אחר</label>
+      <input class="field" id="pdIn" type="date" value="${initial || Logic.addDays(td, 1)}">
+      <button class="save" id="pdOk" style="margin-top:14px">שמירה</button><button class="danger" id="pdNo" style="color:var(--muted)">ביטול</button>`);
+    const done = d => { closeSheet(); if (d) cb(d); };
+    $('#sheet').querySelectorAll('.qd button').forEach(b => { b.onclick = () => done(b.dataset.d); });
+    $('#pdOk').onclick = () => done($('#pdIn').value);
+    $('#pdNo').onclick = () => closeSheet();
   }
 
   // ---------------- events ----------------
@@ -359,9 +367,9 @@
       case 'edit': if (!swipedRecently) openEdit(id); break;
       case 'tomorrow': setPlanned(id, L.addDays(td, 1)); break;
       case 'sunday': setPlanned(id, L.nextWeekday(td, 0)); break;
-      case 'pick': pickDate(d => setPlanned(id, d)); break;
+      case 'pick': pickDate(d => setPlanned(id, d), null, 'לתכנן לתאריך'); break;
       case 'dToday': change(id, { planned: td }); toast('נקבע להיום · מועד החובה המקורי נשמר'); render(); break;
-      case 'dDate': pickDate(d => { change(id, { mustBy: d }); toast('מועד חובה חדש: ' + dm(d)); render(); }); break;
+      case 'dDate': pickDate(d => { change(id, { mustBy: d }); toast('מועד חובה חדש: ' + dm(d)); render(); }, null, 'מועד חובה חדש'); break;
       case 'dCancel': change(id, { status: ST.CANCEL }); toast('בוטל'); render(); break;
       case 'toggleDecisions': showAllDecisions = !showAllDecisions; render(); break;
       case 'goAll': view = 'all'; render(); break;
