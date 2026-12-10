@@ -1,2 +1,7 @@
+<div dir="rtl">
+
 # משימות
-PWA לניהול משימות, מסונכרן ל-Google Sheets.
+
+אפליקציית ווב לניהול משימות (PWA), מסונכרנת ל-Google Sheets.
+
+</div>
