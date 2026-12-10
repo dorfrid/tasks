@@ -356,6 +356,13 @@
     $('#pdNo').onclick = () => closeSheet();
   }
 
+  // Keep bottom sheets above the iOS on-screen keyboard (it shrinks the visual viewport, not the layout).
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    const fit = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px');
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+  }
+
   // ---------------- events ----------------
   document.addEventListener('click', e => {
     const actEl = e.target.closest('[data-act]');
