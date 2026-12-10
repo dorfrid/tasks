@@ -71,7 +71,7 @@
     }
     change(id, f);
     if (status === ST.DONE) toast('בוצע' + (f.spawnedId ? ' · המופע הבא נוצר' : ''));
-    if (status === ST.SKIP) toast('דולג · המופע הבא נוצר');
+    if (status === ST.SKIP) toast('דולג · המופע הבא נוצר', { label: 'שחזור', fn: () => undoDone(id) });
     render();
   }
   function undoDone(id) {
@@ -140,7 +140,7 @@
       <div class="actions"><button class="a1" data-act="tomorrow">מחר</button><button class="a2" data-act="sunday">ראשון</button><button class="a3" data-act="pick">תאריך</button></div>
       <div class="row-inner">
         <button class="check" data-act="done" aria-label="סימון בוצע"></button>
-        <div class="body" data-act="edit"><div class="title" dir="auto">${esc(t.title)}</div>${tags.length ? '<div class="meta">' + tags.join('') + '</div>' : ''}</div>
+        <div class="body" data-act="edit" role="button" tabindex="0"><div class="title" dir="auto">${esc(t.title)}</div>${tags.length ? '<div class="meta">' + tags.join('') + '</div>' : ''}</div>
       </div></div>`;
   }
 
@@ -199,7 +199,7 @@
       ['ממתין לאחרים', t => t.status === ST.WAIT],
       ['ארכיון', t => CLOSED.includes(t.status)],
     ];
-    let h = `<div class="search"><input class="field" id="q" type="search" placeholder="חיפוש" value="${esc(query)}"></div>
+    let h = `<div class="search"><input class="field" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש משימות" value="${esc(query)}"></div>
       <div class="opts" style="margin:6px"><button class="toggle ${showArchive ? 'on' : ''}" data-act="archive">כולל ארכיון</button></div>`;
     let any = false;
     groups.forEach(([name, fn]) => {
@@ -221,16 +221,16 @@
     $('#main').innerHTML = `<div class="settings">
       <div class="section-title">חיבור לגיליון</div>
       <div class="card">
-        <label class="l">כתובת השרת (Web app URL)</label><input class="field" id="sUrl" dir="ltr" value="${esc(s.url)}" placeholder="https://script.google.com/macros/s/.../exec">
-        <label class="l">מפתח גישה</label><input class="field" id="sTok" dir="ltr" value="${esc(s.token)}" autocomplete="off">
+        <label class="l" for="sUrl">כתובת השרת (Web app URL)</label><input class="field" id="sUrl" dir="ltr" type="url" inputmode="url" aria-describedby="sUrlErr" value="${esc(s.url)}" placeholder="https://script.google.com/macros/s/.../exec"><div class="err" id="sUrlErr" role="alert"></div>
+        <label class="l" for="sTok">מפתח גישה</label><input class="field" id="sTok" dir="ltr" value="${esc(s.token)}" autocomplete="off">
         <div class="hint">סנכרון אחרון: ${esc(last)}${db.lastError ? ' · שגיאה: ' + esc(db.lastError) : ''}</div>
         <button class="save" id="sSave" style="margin-top:12px">שמירה וסנכרון</button>
       </div>
       <div class="section-title">רשימת היום</div>
       <div class="card">
         <div class="grid2">
-          <div><label class="l">סף ימים למועד חובה</label><input class="field" id="sN" type="number" min="0" max="30" value="${s.n}"></div>
-          <div><label class="l">כמה משימות להציג</label><input class="field" id="sK" type="number" min="3" max="50" value="${s.k}"></div>
+          <div><label class="l" for="sN">סף ימים למועד חובה</label><input class="field" id="sN" type="number" min="0" max="30" value="${s.n}"></div>
+          <div><label class="l" for="sK">כמה משימות להציג</label><input class="field" id="sK" type="number" min="3" max="50" value="${s.k}"></div>
         </div>
       </div>
       <div class="hint" style="margin:14px 8px">משימות ממתינות לשליחה: ${db.queue.length}</div>
@@ -238,7 +238,11 @@
     $('#sSave').onclick = () => {
       s.url = $('#sUrl').value.trim(); s.token = $('#sTok').value.trim();
       s.n = Math.max(0, Number($('#sN').value) || 3); s.k = Math.max(3, Number($('#sK').value) || 10);
-      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(s.url)) { toast('הכתובת צריכה להתחיל ב-https://script.google.com ולהסתיים ב-/exec'); return; }
+      const bad = !/^https:\/\/script\.google\.com\/.+\/exec$/.test(s.url);
+      $('#sUrl').setAttribute('aria-invalid', bad ? 'true' : 'false');
+      // the expected URL sits on its own LTR line so mixed text never reorders
+      $('#sUrlErr').innerHTML = bad ? 'כתובת לא תקינה. הפורמט הנכון:<div dir="ltr" style="text-align:left">https://script.google.com/…/exec</div>' : '';
+      if (bad) { $('#sUrl').focus(); return; }
       db.since = 0; save(); view = 'today'; sync(true);
     };
   }
@@ -251,7 +255,7 @@
   function openAdd() {
     let important = false, ruleCode = '';
     openSheet(`<h2>משימה חדשה</h2>
-      <input class="field" id="aText" dir="auto" placeholder="למשל: לשלם מכס עד יום ה׳" enterkeyhint="done" autocomplete="off">
+      <input class="field" id="aText" dir="auto" aria-label="משימה חדשה" placeholder="למשל: לשלם מכס עד יום ה׳" enterkeyhint="done" autocomplete="off">
       <div class="preview" id="aPrev"></div>
       <div class="opts"><button class="toggle" id="aImp">חשוב</button>
         <select class="toggle" id="aRule">${RULES.map(r => `<option value="${r[0]}">${r[1]}</option>`).join('')}</select></div>
@@ -290,8 +294,8 @@
     openSheet(`<h2>עריכה</h2>
       <input class="field" id="eTitle" dir="auto" value="${esc(t.title)}">
       <div class="grid2">
-        <div><label class="l">חייב עד</label><input class="field" id="eMust" type="date" value="${t.mustBy || ''}"></div>
-        <div><label class="l">מתוכנן ל</label><input class="field" id="ePlan" type="date" value="${t.planned || ''}"></div>
+        <div><label class="l" for="eMust">חייב עד</label><input class="field" id="eMust" type="date" value="${t.mustBy || ''}"></div>
+        <div><label class="l" for="ePlan">מתוכנן ל</label><input class="field" id="ePlan" type="date" value="${t.planned || ''}"></div>
       </div>
       <div class="opts" style="margin-top:12px">
         <button class="toggle ${t.important ? 'on' : ''}" id="eImp">חשוב</button>
@@ -336,7 +340,7 @@
       closeSheet(); render();
     };
     if ($('#eSkip')) $('#eSkip').onclick = () => { closeSheet(); closeTask(id, ST.SKIP); };
-    $('#eCancel').onclick = () => { closeSheet(); change(id, { status: ST.CANCEL }); toast('המשימה בוטלה'); render(); };
+    $('#eCancel').onclick = () => { closeSheet(); cancelTask(id, 'המשימה בוטלה'); };
   }
 
   // ---------------- date picker helper ----------------
@@ -363,6 +367,12 @@
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
   }
 
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('#sheet').classList.contains('open')) { closeSheet(); return; }
+    const rb = e.target.closest && e.target.closest('[role="button"][data-act]');
+    if (rb && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); rb.click(); }
+  });
+
   // ---------------- events ----------------
   document.addEventListener('click', e => {
     const actEl = e.target.closest('[data-act]');
@@ -380,7 +390,7 @@
       case 'pick': pickDate(d => setPlanned(id, d), null, 'לתכנן לתאריך'); break;
       case 'dToday': change(id, { planned: td }); toast('נקבע להיום · מועד החובה המקורי נשמר'); render(); break;
       case 'dDate': pickDate(d => { change(id, { mustBy: d }); toast('מועד חובה חדש: ' + dm(d)); render(); }, null, 'מועד חובה חדש'); break;
-      case 'dCancel': change(id, { status: ST.CANCEL }); toast('בוטל'); render(); break;
+      case 'dCancel': cancelTask(id, 'בוטל'); break;
       case 'toggleDecisions': showAllDecisions = !showAllDecisions; render(); break;
       case 'goAll': view = 'all'; render(); break;
       case 'archive': showArchive = !showArchive; render(); break;
@@ -423,7 +433,20 @@
   })();
 
   let toastTimer = 0;
-  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+  function toast(msg, action) {
+    const t = $('#toast'); clearTimeout(toastTimer);
+    t.innerHTML = `<span>${esc(msg)}</span>` + (action ? `<button type="button" class="t-act">${esc(action.label)}</button>` : '');
+    if (action) t.querySelector('.t-act').onclick = () => { t.style.display = 'none'; action.fn(); };
+    t.style.display = 'flex';
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, action ? 6000 : 2600);
+  }
+  // Cancelling is one tap, so it gets an undo instead of a confirmation dialog.
+  function cancelTask(id, msg) {
+    const t = db.tasks[id]; if (!t) return;
+    const prev = t.status;
+    change(id, { status: ST.CANCEL }); render();
+    toast(msg, { label: 'שחזור', fn: () => { change(id, { status: prev }); render(); } });
+  }
 
   // ---------------- sync ----------------
   let syncTimer = 0, syncing = false, again = false;

@@ -90,12 +90,18 @@ label.l{display:block;font-size:13px;color:var(--muted);margin:12px 2px 6px;font
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .danger{color:var(--red);font-weight:600;padding:12px 0;width:100%}
 .search{margin:6px 6px 4px}
-.toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:#2B2E36;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:88vw;text-align:center}
+.toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:#2B2E36;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:88vw;text-align:center;align-items:center;gap:12px}
+.toast .t-act{color:#AEC2FF;font-weight:700;font-size:15px;min-height:44px;padding:0 6px}
 .settings .card{padding:14px}
 .hint{font-size:13px;color:var(--muted);margin:6px 2px}
 .hidden{display:none!important}
 
 /* mobile audit fixes */
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:8px}
+.err{color:var(--red);font-size:14px;margin:6px 2px 0;min-height:0}
+.err:empty{display:none}
+[aria-invalid="true"]{border-color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .check::after{content:"";position:absolute;inset:-9px}
 [data-act="edit"].body{min-height:44px;display:flex;flex-direction:column;justify-content:center}
 @media (max-height:600px){header{position:static}}
@@ -120,7 +126,7 @@ label.l{display:block;font-size:13px;color:var(--muted);margin:12px 2px 6px;font
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet"></div>
 <input type="date" id="datePicker" style="position:fixed;opacity:0;pointer-events:none;bottom:0;left:0">
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>
