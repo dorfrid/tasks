@@ -1,5 +1,5 @@
 // Offline shell: serve cached files instantly, refresh them in the background. API calls (script.google.com) are never cached.
-const CACHE = 'tasks-shell-v7';
+const CACHE = 'tasks-shell-v8';
 const SHELL = ['./', 'index.html', 'app.js', 'logic.js', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

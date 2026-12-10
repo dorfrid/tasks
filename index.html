@@ -9,9 +9,12 @@
 <meta name="apple-mobile-web-app-title" content="משימות">
 <meta name="theme-color" content="#F6F7FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>משימות</title>
+<title>משימות · ניהול משימות אישי</title>
+<meta name="description" content="אפליקציית משימות אישית בעברית: רשימת היום, מועדי חובה, משימות חוזרות וסנכרון ל-Google Sheets.">
+<meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -97,6 +100,12 @@ label.l{display:block;font-size:13px;color:var(--muted);margin:12px 2px 6px;font
 .hidden{display:none!important}
 
 /* mobile audit fixes */
+/* wide screens: keep the phone-width column centred instead of stretching */
+header,main{max-width:640px;margin-inline:auto;box-sizing:border-box}
+@media (min-width:676px){.status{max-width:604px;margin-inline:auto}}
+nav{justify-content:center}nav button{max-width:214px}
+.sheet{max-width:640px;margin-inline:auto}
+.fab{left:max(20px, calc(50% - 300px))}
 :focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:8px}
 .err{color:var(--red);font-size:14px;margin:6px 2px 0;min-height:0}
 .err:empty{display:none}
