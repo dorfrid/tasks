@@ -16,6 +16,7 @@
     } catch (e) { return { tasks: {}, queue: [], since: 0, settings: { url: '', token: '', n: 3, k: 10 }, lastSync: 0, lastError: '' }; }
   }
   function save() { try { localStorage.setItem(LS, JSON.stringify(db)); } catch (e) { toast('שמירה במכשיר נכשלה'); } }
+  const SAFE_ID = /^(?!(?:constructor|prototype)$)[A-Za-z0-9-]{1,64}$/;
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
   const today = () => L.todayIL();
   let view = 'today';
@@ -484,15 +485,17 @@
       const sentIds = new Map(sent.map(c => [c.id, c.ts]));
       db.queue = db.queue.filter(c => !(sentIds.has(c.id) && sentIds.get(c.id) === c.ts));
       (data.rows || []).forEach(r => {
+        // same id rule as the server: ids such as "__proto__" must never become keys of db.tasks
+        if (!r || !SAFE_ID.test(String(r.id))) return;
         const pending = db.queue.find(c => c.id === r.id);
-        const local = db.tasks[r.id] || {};
+        const local = Object.prototype.hasOwnProperty.call(db.tasks, r.id) ? db.tasks[r.id] : {};
         const merged = Object.assign({}, r, pending ? pending.fields : {});
         // "touched" = edited after it was created (here or on the desktop); an undo must not cancel such an occurrence
         merged.touched = !!local.touched || (!!local.syncedAt && Number(r.updatedAt) > Number(local.syncedAt));
         merged.syncedAt = r.updatedAt;
         db.tasks[r.id] = merged;
       });
-      (data.conflicts || []).forEach(c => toast('שינוי מהמחשב נשמר במקום שינוי מהטלפון: ' + (db.tasks[c.id] ? db.tasks[c.id].title : '')));
+      (data.conflicts || []).forEach(c => toast('שינוי מהמחשב נשמר במקום שינוי מהטלפון: ' + (c && SAFE_ID.test(String(c.id)) && db.tasks[c.id] ? db.tasks[c.id].title : '')));
       db.since = data.serverTime || db.since;
       db.lastSync = Date.now(); db.lastError = '';
       if (loud) toast('מסונכרן');
