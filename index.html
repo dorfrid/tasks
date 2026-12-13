@@ -90,7 +90,10 @@ nav button.on{color:var(--accent-2)}
 .save{width:100%;padding:14px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:17px}
 .save:disabled{opacity:.4}
 label.l{display:block;font-size:13px;color:var(--muted);margin:12px 2px 6px;font-weight:600}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid2>div{min-width:0}
+input[type=date].field{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:50px;padding:13px 10px;font-size:16px;text-align:center}
+input[type=date].field::-webkit-date-and-time-value{text-align:center}
 .danger{color:var(--red);font-weight:600;padding:12px 0;width:100%}
 .search{margin:6px 6px 4px}
 .toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:#2B2E36;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:88vw;text-align:center;align-items:center;gap:12px}
