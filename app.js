@@ -249,6 +249,14 @@
 
   // ---------------- capture / edit sheet ----------------
   const RULES = [['', 'בלי חזרה'], ['daily:1', 'כל יום'], ['weekly:1', 'כל שבוע'], ['monthly:1', 'כל חודש'], ['monthly:2', 'כל חודשיים'], ['monthly:3', 'כל 3 חודשים']];
+  function dfmt(v) { if (!v) return 'ללא'; const [y, m, d] = v.split('-'); return `${+d}.${+m}.${y}`; }
+  function dateField(id, label, v) {
+    return `<div><label class="l" for="${id}">${label}</label><div class="field dbox"><span class="dval${v ? '' : ' empty'}">${dfmt(v)}</span><input id="${id}" type="date" value="${v || ''}"></div></div>`;
+  }
+  ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
+    const i = e.target; if (!i.matches || !i.matches('.dbox input')) return;
+    const s = i.previousElementSibling; s.textContent = dfmt(i.value); s.classList.toggle('empty', !i.value);
+  }));
   function openSheet(html) { $('#sheet').innerHTML = html; $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open'); }
   function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open'); }
 
@@ -294,8 +302,8 @@
     openSheet(`<h2>עריכה</h2>
       <input class="field" id="eTitle" dir="auto" value="${esc(t.title)}">
       <div class="grid2">
-        <div><label class="l" for="eMust">חייב עד</label><input class="field" id="eMust" type="date" value="${t.mustBy || ''}"></div>
-        <div><label class="l" for="ePlan">מתוכנן ל</label><input class="field" id="ePlan" type="date" value="${t.planned || ''}"></div>
+        ${dateField('eMust', 'חייב עד', t.mustBy)}
+        ${dateField('ePlan', 'מתוכנן ל', t.planned)}
       </div>
       <div class="opts" style="margin-top:12px">
         <button class="toggle ${t.important ? 'on' : ''}" id="eImp">חשוב</button>
@@ -351,8 +359,7 @@
     const quick = [['מחר', Logic.addDays(td, 1)], ['יום ראשון', Logic.nextWeekday(td, 0)], ['עוד שבוע', Logic.addDays(td, 7)]];
     openSheet(`<h2>${esc(title || 'בחירת תאריך')}</h2>
       <div class="qd">${quick.map(q => `<button data-d="${q[1]}"><span class="qn">${q[0]}</span><span class="qv">${dm(q[1])}</span></button>`).join('')}</div>
-      <label class="l" for="pdIn">או תאריך אחר</label>
-      <input class="field" id="pdIn" type="date" value="${initial || Logic.addDays(td, 1)}">
+      ${dateField('pdIn', 'או תאריך אחר', initial || Logic.addDays(td, 1))}
       <button class="save" id="pdOk" style="margin-top:14px">שמירה</button><button class="danger" id="pdNo" style="color:var(--muted)">ביטול</button>`);
     const done = d => { closeSheet(); if (d) cb(d); };
     $('#sheet').querySelectorAll('.qd button').forEach(b => { b.onclick = () => done(b.dataset.d); });
