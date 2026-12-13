@@ -263,7 +263,7 @@
   function openAdd() {
     let important = false, ruleCode = '';
     openSheet(`<h2>משימה חדשה</h2>
-      <input class="field" id="aText" dir="auto" aria-label="משימה חדשה" placeholder="למשל: לשלם מכס עד יום ה׳" enterkeyhint="done" autocomplete="off">
+      <input class="field" id="aText" dir="auto" maxlength="2000" aria-label="משימה חדשה" placeholder="למשל: לשלם מכס עד יום ה׳" enterkeyhint="done" autocomplete="off">
       <div class="preview" id="aPrev"></div>
       <div class="opts"><button class="toggle" id="aImp">חשוב</button>
         <select class="toggle" id="aRule">${RULES.map(r => `<option value="${r[0]}">${r[1]}</option>`).join('')}</select></div>
@@ -300,7 +300,7 @@
     const t = db.tasks[id]; if (!t) return;
     const ruleNow = t.rule ? t.rule.split(':').slice(0, 2).join(':') : '';
     openSheet(`<h2>עריכה</h2>
-      <input class="field" id="eTitle" dir="auto" value="${esc(t.title)}">
+      <input class="field" id="eTitle" dir="auto" maxlength="2000" value="${esc(t.title)}">
       <div class="grid2">
         ${dateField('eMust', 'חייב עד', t.mustBy)}
         ${dateField('ePlan', 'מתוכנן ל', t.planned)}
