@@ -139,10 +139,17 @@
       if (f.kind === 'mustBy' && !mustBy) mustBy = f.date;
       if (f.kind === 'planned' && !planned) planned = f.date;
     }
-    let title = '', last = 0;
-    for (const f of found) { title += text.slice(last, f.start); last = f.end; }
-    title += text.slice(last);
-    title = title.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').replace(/^[\s,\-–]+|[\s,\-–]+$/g, '').trim();
+    // Separators (dash, comma) are removed only where a date phrase was cut out, so a title the
+    // user starts with "-" or "+" keeps it: "- לקנות חלב" stays as typed, "לקנות חלב - מחר" loses the dash.
+    const SEP = '[\\s,\\-–]+';
+    const parts = []; let last = 0;
+    for (const f of found) { parts.push(text.slice(last, f.start)); last = f.end; }
+    parts.push(text.slice(last));
+    const title = parts.map((seg, i) => {
+      if (i > 0) seg = seg.replace(new RegExp('^' + SEP), ' ');
+      if (i < parts.length - 1) seg = seg.replace(new RegExp(SEP + '$'), ' ');
+      return seg;
+    }).join(' ').replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
     return { title, mustBy, planned, matched: found.length > 0 };
   }
 
