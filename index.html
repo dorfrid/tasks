@@ -15,7 +15,7 @@
 <title>משימות · ניהול משימות אישי</title>
 <meta name="description" content="אפליקציית משימות אישית בעברית: רשימת היום, מועדי חובה, משימות חוזרות וסנכרון ל-Google Sheets.">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
 :root{--bg:#F6F7FB;--card:#FFFFFF;--text:#1C1D21;--muted:#5F6370;--line:#E6E8EE;--accent:#1A237E;--accent-2:#3949AB;
@@ -25,7 +25,8 @@
 --red:#F28B82;--red-bg:#3A2222;--red-strong:#4A2626;--amber-bg:#332B14;--green:#81C995;--green-bg:#1C2E22;--chip:#262A33}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.35}
-body{padding-top:var(--safe-t);padding-bottom:calc(76px + var(--safe-b));min-height:100vh}
+body{padding-top:var(--safe-t);padding-bottom:calc(76px + var(--safe-b));min-height:100vh;min-height:100dvh}
+html{scroll-padding-top:90px;scroll-padding-bottom:calc(70px + var(--safe-b))}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,select{font:inherit;color:var(--text)}
 html,body,button,input,select,a,label{touch-action:manipulation}
@@ -68,7 +69,7 @@ main{padding:4px 12px 96px}
 .tag.amber{background:var(--amber-bg);color:#8A5A00}
 @media (prefers-color-scheme:dark){.tag.amber{color:#F6C35B}}
 .row.done .title{text-decoration:line-through;color:var(--muted)}
-.undo{font-size:14px;font-weight:600;color:var(--accent-2);padding:6px 4px}
+.undo{font-size:14px;font-weight:600;color:var(--accent-2);padding:6px 8px;min-height:44px;min-width:44px}
 .actions{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:stretch;z-index:0}
 .actions button{width:84px;font-size:14px;font-weight:600;color:#fff}
 .a1{background:#3949AB}.a2{background:#303F9F}.a3{background:#1A237E}
@@ -77,14 +78,14 @@ main{padding:4px 12px 96px}
 .fab{position:fixed;left:20px;bottom:calc(84px + var(--safe-b));width:60px;height:60px;border-radius:50%;background:var(--accent);color:#fff;font-size:32px;line-height:60px;text-align:center;box-shadow:0 6px 18px rgba(26,35,126,.35);z-index:6}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 nav button{flex:1;min-height:52px;padding:12px 0 10px;font-size:13px;color:var(--muted);font-weight:600}
-nav button.on{color:var(--accent-2)}
+nav button.on{color:var(--accent-2);box-shadow:inset 0 3px 0 var(--accent-2)}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}
 .sheet{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:21;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--safe-b));transform:translateY(105%);transition:transform .22s ease;max-height:92vh;max-height:calc(92dvh - var(--kb,0px));overflow:auto;overscroll-behavior:contain}
 .sheet.open{transform:none}.sheet-bg.open{display:block}
 .sheet h2{font-size:18px;margin:0 0 12px}
 .sheet{overflow-x:hidden;touch-action:pan-y}
 .dbox{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;overflow:hidden}
-.dbox .dval{pointer-events:none}.dbox .dval.empty{color:var(--muted)}
+.dbox .dval{pointer-events:none}.dbox .dval-empty{color:var(--muted)}
 .dbox input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:16px}
 .field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}
 .preview{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin:10px 2px}
@@ -99,7 +100,7 @@ label.l{display:block;font-size:13px;color:var(--muted);margin:12px 2px 6px;font
 
 .danger{color:var(--red);font-weight:600;padding:12px 0;width:100%}
 .search{margin:6px 6px 4px}
-.toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:#2B2E36;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:88vw;text-align:center;align-items:center;gap:12px}
+.toast{position:fixed;left:50%;top:calc(10px + var(--safe-t));transform:translateX(-50%);background:#2B2E36;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:88vw;text-align:center;align-items:center;gap:12px}
 .toast .t-act{color:#AEC2FF;font-weight:700;font-size:15px;min-height:44px;padding:0 6px}
 .settings .card{padding:14px}
 .hint{font-size:13px;color:var(--muted);margin:6px 2px}
@@ -121,6 +122,14 @@ nav{justify-content:center}nav button{max-width:214px}
 [data-act="edit"].body{min-height:44px;display:flex;flex-direction:column;justify-content:center}
 @media (max-height:600px){header{position:static}}
 @media (prefers-color-scheme:dark){.btns button.primary,.toggle.on,.save,.fab{color:#0B0E2A}}
+/* round-2 audit fixes */
+.sheet:focus{outline:none}
+.sheet-x{position:sticky;top:-8px;display:flex;margin:-8px auto -36px -8px;z-index:2;background:var(--card);width:44px;height:44px;border-radius:50%;font-size:18px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.sheet h2{padding-left:40px}
+.sheet .save{position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 14px var(--card)}
+.sheet .danger.sep{margin-top:14px;border-top:1px solid var(--line)}
+.fab{transition:transform .2s ease}.fab.away{transform:translateY(calc(170px + var(--safe-b)))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -139,9 +148,9 @@ nav{justify-content:center}nav button{max-width:214px}
   <button data-view="settings">הגדרות</button>
 </nav>
 <div class="sheet-bg" id="sheetBg"></div>
-<div class="sheet" id="sheet"></div>
-<input type="date" id="datePicker" style="position:fixed;opacity:0;pointer-events:none;bottom:0;left:0">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1" inert></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="live" aria-live="polite"></div>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>

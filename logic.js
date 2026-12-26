@@ -65,9 +65,23 @@
     if (!str) return null;
     const [freq, interval, anchorDay] = String(str).split(':');
     if (!['daily', 'weekly', 'monthly'].includes(freq)) return null;
-    const r = { freq, interval: Number(interval) || 1 };
-    if (anchorDay) r.anchorDay = Number(anchorDay);
+    // clamp: a malformed rule (typed in the sheet, or from an old version) must never break "done"
+    const iv = Math.floor(Number(interval));
+    const r = { freq, interval: iv >= 1 && iv <= 999 ? iv : 1 };
+    const ad = Math.floor(Number(anchorDay));
+    if (anchorDay && ad >= 1 && ad <= 31) r.anchorDay = ad;
     return r;
+  }
+
+  // ---------- search ----------
+  // Case, niqqud, final letters, quote marks (" vs ״, ' vs ׳), dashes, dots and spaces never decide a match.
+  const FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+  function normSearch(s) {
+    return String(s == null ? '' : s).normalize('NFKD')
+      .replace(/[\u0591-\u05C7\u0300-\u036f]/g, '')
+      .replace(/[ךםןףץ]/g, c => FINALS[c])
+      .replace(/[׳״"'`\u2018\u2019\u201C\u201D\-\u2010-\u2015_.\s]/g, '')
+      .toLowerCase();
   }
 
   // ---------- Hebrew date phrases ----------
@@ -165,6 +179,6 @@
   function sortKey(task) { return task.mustBy || task.planned || '9999-12-31'; }
 
   const api = { todayIL, addDays, dow, diffDays, daysInMonth, addMonthsAnchored, step, nextOccurrence,
-    ruleToText, encodeRule, decodeRule, parseHebrew, tierOf, sortKey, nextWeekday };
+    ruleToText, encodeRule, decodeRule, parseHebrew, tierOf, sortKey, nextWeekday, normSearch };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Logic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
